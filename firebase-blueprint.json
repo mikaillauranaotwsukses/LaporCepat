@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna terdaftar untuk peran warga atau petugas pemerintah.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["warga", "pemerintah"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "GovOfficer": {
+      "title": "GovOfficer",
+      "description": "Daftar UID petugas Dinas PU / Pemerintah yang berwenang memverifikasi dan memperbarui status laporan jalan rusak.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agencyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "assignedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "agencyName", "assignedAt"]
+    },
+    "RoadReport": {
+      "title": "RoadReport",
+      "description": "Laporan kerusakan jalan berbasis foto dan koordinat peta beserta hasil analisis AI serta status tindak lanjut Dinas PU.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "locationName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "photoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "afterPhotoUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Ringan", "Sedang", "Darurat"]
+        },
+        "damageType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isSafetyHazard": {
+          "type": "boolean"
+        },
+        "safetyWarning": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "photoQualityScore": {
+          "type": "integer"
+        },
+        "photoFeedback": {
+          "type": "string",
+          "maxLength": 350
+        },
+        "recommendedAgency": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Dilaporkan", "Diverifikasi", "Sedang Diperbaiki", "Selesai"]
+        },
+        "govNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "estimatedFix": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "upvoteCount": {
+          "type": "integer"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "reporterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "locationName",
+        "lat",
+        "lng",
+        "photoUrl",
+        "afterPhotoUrl",
+        "severity",
+        "damageType",
+        "isSafetyHazard",
+        "safetyWarning",
+        "photoQualityScore",
+        "photoFeedback",
+        "recommendedAgency",
+        "status",
+        "govNote",
+        "estimatedFix",
+        "upvoteCount",
+        "visibility",
+        "reporterUid",
+        "reporterName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoadUpvote": {
+      "title": "RoadUpvote",
+      "description": "Catatan dukungan warga (1 suara per pengguna) yang disinkronkan secara atomik dengan upvoteCount laporan induk.",
+      "type": "object",
+      "properties": {
+        "voterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["voterUid", "reportId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna privat; tidak boleh dibaca lintas pengguna."
+    },
+    "/gov_officers/{userId}": {
+      "schema": { "$ref": "#/entities/GovOfficer" },
+      "description": "Daftar petugas pemerintah terverifikasi yang dikelola admin."
+    },
+    "/road_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/RoadReport" },
+      "description": "Kumpulan laporan jalan rusak publik untuk peta dan dashboard tindak lanjut."
+    },
+    "/road_reports/{reportId}/upvotes/{voterUid}": {
+      "schema": { "$ref": "#/entities/RoadUpvote" },
+      "description": "Subkoleksi dukungan warga agar 1 akun hanya bisa mendukung 1 kali secara atomik."
+    }
+  }
+}
